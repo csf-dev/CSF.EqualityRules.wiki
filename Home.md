@@ -17,10 +17,18 @@ var builder = new EqualityBuilder<T>();
 
 [integrate with a dependency injection framework]: IntegratingWithDependencyInjection
 
-### Adding a rule to compare a property value
+### Adding a rule to compare a single value
+The simplest equality rule is that which compares a single value, taken from each of the two objects to be compared.  This value can come from a property, a field, or an arbitrary accessor (for example, executing a method from the object and comparing return values).  The most basic syntax for these is as follows:
+
 ```csharp
-builder.ForProperty(x => x.MyProperty, c => c.UsingComparer<PropertyComparer>(), "RuleName");
+builder.ForProperty(x => x.TheProperty);
+builder.ForField(x => x.TheField);
+builder.For("Rule name", x => x.TheAccessor());
 ```
 
-This adds a single 
+In the case of a property or field, the only mandatory parameter is an expression lambda identifying the member to compare.  For an arbitrary lambda, which does not need to be an expression (the last example, above), a **rule name** must be specified also.
+
+All of these examples also accept an optional parameter which configures how the values (from the two input objects) are to be compared.   This is specified via a lambda in the following format:
+
+
 
