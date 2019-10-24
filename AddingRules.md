@@ -1,13 +1,13 @@
-The equality rules library creates equality comparers composed of one or more equality rules. This page describes how to add those rules to a builder object, before getting the comparer itself.
+The equality rules library creates equality comparers composed of one or more comparison rules. This page describes how to add those rules to a builder object, before getting the comparer itself.
 
 All of these examples below assume a variable named `builder`, [initialised as described on the page for creating a builder]. Adding rules to the builder is accomplished via *a fluent interface*. Each method executed upon the builder returns that same builder object, having modified it (typically, by adding one or more rules). This allows rules to be added declaratively by 'chaining' method calls together.
 
 [initialised as described on the page for creating a builder]: EqualityBuilder
 
-## Adding a rule to compare a single value
-The simplest equality rule is that which compares a value, derived or retrieved from the objects being compared. The library provides built-in ways to get values from public/gettable fields & properties, as well as arbitrary functions, such as method calls.
+## Adding a simple comparison rule
+The simplest comparison rule is that which compares a value, derived or retrieved from the objects being compared. The library provides built-in ways to get values from public/gettable fields & properties, as well as arbitrary functions, such as method calls.  The equality builder can create an equality comparer from many such rules.
 
-The most basic syntax for these rules is as follows:
+Simple rules are added via one of the following three methods (only mandatory parameters are shown).  These will add a rule to compare the value of a property, field or arbitrary function execution using the default equality comparer.  If the values are equal then the rule passes, if they are not then it fails.
 
 ```csharp
 builder.ForProperty(x => x.TheProperty);
@@ -18,7 +18,10 @@ builder.For("Rule name", x => x.TheAccessor());
 In the case of a property or field, the only mandatory parameter is an expression lambda identifying the member to compare.  Where the value to be compared by the rule is derived using arbitrary logic (the last example, above), then a **rule name** must also be specified.
 
 ### Comparison using a `PropertyInfo` or `FieldInfo`
-The `ForProperty` and `ForField` methods described above also provide overloads which accept a `PropertyInfo` or `FieldInfo` instance respectively. These allow for dynamic addition of properties/fields to compare, albeit they come at a small performance cost.
+The `ForProperty` and `ForField` methods described above also provide overloads which accept a `PropertyInfo` or `FieldInfo` instance respectively.  These allow for dynamic addition of properties/fields to compare, albeit at two costs:
+
+* There is a small performance penalty, using reflection to access the values
+* If you wish to specify a custom equality comparer for the values (see below), this must be an `IEqualityComparer<object>`.  We cannot use generic type inference to detect the type of the value.
 
 ### Specifying how values are compared
 All of the methods described above permit an optional parameter which is used to specify how the values derived/retrieved from the objects should be compared. This is accomplished by indicating an appropriate `IEqualityComparer<T>` which is used to compare the retrieved values.
@@ -37,6 +40,10 @@ builder.ForProperty(x => x.TheProperty, c => c.UsingComparer(typeof(MyComparerTy
 // comparing values from 'TheProperty'
 builder.ForProperty(x => x.TheProperty, c => c.UsingComparer(myComparer));
 ```
+
+If you wish to compare *a collection of values* (something which implements `IEnumerable<T>`) then you might want to look into [the separate collection comparers project].  That project provides `IEqualityComparer<T>` implementations which are suitable for testing collections for set, bag and list equality.
+
+[the separate collection comparers project]: https://github.com/csf-dev/CSF.CollectionComparers
 
 ### Explicitly ignoring a value
 The optional property described above, used to indicate a comparer, has one other usage, and that is a method named `Ignore()`. This is used to indicate that the value should not be used for the purposes of testing equality.
