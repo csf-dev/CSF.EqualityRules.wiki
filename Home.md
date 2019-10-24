@@ -1,34 +1,30 @@
-***This page is a work in progress and is currently incomplete.***
+The **[equality rules package]** provides objects which implement `IEqualityComparer<T>`, allowing comparison of object instances for equality (and getting hash codes). In fact, the return type *also* implements the interface `IGetsEqualityResult<T>`. This interface exposes a method which provides a more detailed result, indicating *how* compared objects differ, instead of a simple boolean.
 
----
+[equality rules package]: https://www.nuget.org/packages/CSF.EqualityRules/
 
-The core of the equality rules package is the interface **`IGetsEqualityResult<T>`**; an instance of this interface can be used as a regular `IEqualityComparer<T>` if desired.  It may also be used with the method `GetEqualityResult`, which provides detailed about the result of the comparison, including how objects differ (if applicable).
+## Building your comparer
+In order to get a comparer, you must first build it, specifying the rules which determine how the objects are to be compared. The process is:
 
-## Building an `IGetsEqualityResult<T>`
-The simplest way to get an equality tester is to use a builder: `EqualityBuilder<T>`.  The constructor for this class takes an optional service resolver, which would be used if you wish to [integrate with a dependency injection framework].
+1. Create an instance of [the `EqualityBuilder<T>` class]
+2. [Add rules to the builder]
+3. Create the comparer from the builder
 
-The underlying concept is that of *rules* for testing equality between instances of **T**.  Those rules are specified via methods exposed upon the builder object.  Each of these methods either adds an additional rule to the builder or builds & returns the equality tester object.
+That last step is very simple, you must simply call `.Build()` from the builder. The return from this function is the reusable instance of `IGetsEqualityResult<T>`.
 
-Each heading below indicates how a type of rule is added to the builder.  Each assumes that the variable `builder` has been created in the following manner.  Each method (except for `Build()`) returns the equality builder, allowing them to be 'chained' together in the style of *a fluent interface*.
+[the `EqualityBuilder<T>` class]: EqualityBuilder
+[Add rules to the builder]: AddingRules
+
+## Using the comparer
+### Usage as a 'normal' equality comparer
+The interface `IGetsEqualityResult<T>` implements the built-in `IEqualityComparer<T>`. If you wish, you may implicitly down-cast and use it like any normal equality comparer.
+
+### Getting detailed equality results
+The `IGetsEqualityResult<T>` interface provides one additional method, and that is:
 
 ```csharp
-var builder = new EqualityBuilder<T>();
+EqualityResult GetEqualityResult(T x, T y);
 ```
 
-[integrate with a dependency injection framework]: IntegratingWithDependencyInjection
+An `EqualityResult` object has a boolean property `AreEqual` indicating whether or not the compared objects are equal or not. It also has a `RuleResults` property which exposes a collection of individual pass/fail results, for each of the rules with which the equality comparer was built.
 
-### Adding a rule to compare a single value
-The simplest equality rule is that which compares a single value, taken from each of the two objects to be compared.  This value can come from a property, a field, or an arbitrary accessor (for example, executing a method from the object and comparing return values).  The most basic syntax for these is as follows:
-
-```csharp
-builder.ForProperty(x => x.TheProperty);
-builder.ForField(x => x.TheField);
-builder.For("Rule name", x => x.TheAccessor());
-```
-
-In the case of a property or field, the only mandatory parameter is an expression lambda identifying the member to compare.  For an arbitrary lambda, which does not need to be an expression (the last example, above), a **rule name** must be specified also.
-
-All of these examples also accept an optional parameter which configures how the values (from the two input objects) are to be compared.   This is specified via a lambda in the following format:
-
-
-
+This may be used to inspect how objects differ. This may then be used to 'drive' further logic, if desired.
