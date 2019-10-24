@@ -59,6 +59,16 @@ builder.ForAllOtherProperties();
 builder.ForAllOtherFields();
 ```
 
-These add rules for all properties/fields (accordingly) which are not explicitly mentioned by other rules.
+These add rules for all properties/fields (accordingly) which are not explicitly mentioned by any other rules.  Note that the order in which property/field rules are added to the builder is *irrelevant* for the purpose of detecting properties/fields which are mentioned by other rules.  The following two examples are equivalent and will produce the same result, the `IgnoredProperty` will be ignored, whether it is marked as such before or after "all other properties" are selected for comparison.
 
-The order in which rules are mentioned/added to the builder is irrelevant in this case. In the following example, the property `PropertyThree` will still be ignored, even though that role is added after 'all properties' are compared.
+```csharp
+var comparer = new EqualityBuilder<SampleClass>()
+    .ForProperty(x => x.IgnoredPropery, c => c.Ignore())
+    .ForAllOtherProperties()
+    .Build();
+
+var comparer = new EqualityBuilder<SampleClass>()
+    .ForAllOtherProperties()
+    .ForProperty(x => x.IgnoredPropery, c => c.Ignore())
+    .Build();
+```
