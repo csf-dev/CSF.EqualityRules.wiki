@@ -16,3 +16,12 @@ If you integrate in this way, then any equality rule classes used when adding ru
 To use a custom resolver, create a (typically very small) class which [implements the interface `IResolvesServices`]. This class should wrap the resolver for the dependency injection framework you wish to use. Provide an instance of this class to the constructor of the builder.
 
 [implements the interface `IResolvesServices`]: https://github.com/csf-dev/CSF.EqualityRules/blob/master/CSF.EqualityRules/IResolvesServices.cs
+
+## Optional: Convert an `IEqualityComparer<T>`
+A static function is provided for convenience in order to create an equality tester from an existing equality comparer:
+
+```csharp
+// 'myComparer' is an instance of IEqualityComparer<T>
+// 'tester' will be an instance of IGetsEqualityResult<T>
+var tester = EqualityBuilder.From(myComparer);
+```
